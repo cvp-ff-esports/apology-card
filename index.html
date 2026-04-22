@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Apology Dashboard ✨</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Playfair+Display:ital,wght@1,600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: #1e1510;
+            font-family: 'Hind Siliguri', sans-serif;
+            color: #dcbca3;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden; 
+            overflow-y: auto; 
+            position: relative;
+            padding: 40px 0; 
+        }
+
+        .floating-element {
+            position: fixed; 
+            opacity: 0.6;
+            animation: floatUpDown 4s ease-in-out infinite;
+            z-index: 1;
+        }
+        @keyframes floatUpDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* --- Creator Section (Admin Dashboard) --- */
+        #creator-section {
+            background-color: #fdf8f0;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 10;
+            color: #4a3f35;
+            margin: auto;
+        }
+        #creator-section h1 { color: #d28c5a; text-align: center; font-size: 24px; margin-bottom: 20px; font-family: 'Playfair Display', serif; }
+        
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; color: #7b624a; }
+        .input-group input, .input-group textarea {
+            width: 100%; padding: 12px; border: 1px solid #dcbca3; border-radius: 10px; font-family: inherit; font-size: 14px; background: #fff;
+        }
+        .input-group textarea { resize: vertical; min-height: 80px; }
+
+        .btn-generate {
+            background: #d28c5a; color: white; border: none; width: 100%; padding: 15px; border-radius: 30px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.2s; margin-top: 10px;
+        }
+        .btn-generate:hover { background: #b87a5a; }
+
+        .result-box {
+            display: none; margin-top: 20px; background: #f5eedf; padding: 15px; border-radius: 10px; border: 1px dashed #dcbca3; text-align: center;
+        }
+        .result-box input { width: 100%; padding: 10px; margin-top: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        .btn-copy { background: #4CAF50; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+
+        /* --- Receiver Section (The Experience) --- */
+        #receiver-section { display: none; width: 100%; position: relative; z-index: 10; }
+
+        .step-container {
+            background-color: #2c221b; width: 90%; max-width: 400px; padding: 40px 30px; border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5); text-align: center; display: none; 
+            animation: fadeIn 0.5s ease-out; margin: auto; 
+        }
+        .active-step { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icon-large { font-size: 60px; margin-bottom: 15px; }
+        h2, h3 { font-family: 'Playfair Display', serif; color: #fdf8f0; margin-bottom: 15px; }
+        p { font-size: 16px; line-height: 1.6; margin-bottom: 25px; color: #b8a696; }
+        
+        .primary-btn { background-color: #d28c5a; color: #1e1510; border: none; padding: 15px 30px; font-size: 16px; font-weight: bold; border-radius: 30px; cursor: pointer; width: 100%; margin-top: 10px; }
+        .secondary-btn { background-color: rgba(255, 255, 255, 0.05); color: #a89a8e; border: 1px solid #554433; padding: 15px 30px; font-size: 16px; font-weight: bold; border-radius: 30px; cursor: pointer; width: 100%; margin-top: 10px; }
+        
+        .dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 25px; }
+        .dot { width: 8px; height: 8px; background: #554433; border-radius: 50%; }
+        .dot.active { background: #d28c5a; }
+
+        .names-display { color: #d28c5a; font-size: 20px; font-weight: bold; letter-spacing: 2px; }
+        .message-box-inner { border: 1px solid #554433; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+
+        /* Gallery */
+        .photo-gallery { position: relative; width: 100%; height: 300px; border-radius: 20px; overflow: hidden; margin-bottom: 20px; }
+        .photo-slide { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; opacity: 0; transition: opacity 0.5s; background: #3d2f25; }
+        .photo-slide.active { opacity: 1; }
+        .gallery-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.8); color: black; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 20px; z-index: 5; }
+        .nav-prev { left: 10px; } .nav-next { right: 10px; }
+        .photo-counter { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.9); color: black; padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: bold; z-index: 5; }
+
+        .interactive-emoji { font-size: 100px; cursor: pointer; user-select: none; transition: transform 0.2s; margin: 20px 0; }
+        .interactive-emoji:active { transform: scale(0.85); }
+
+        .decision-container { position: relative; height: 250px; margin-top: 10px; }
+        .btn-yes { background: #4CAF50; color: white; padding: 15px 40px; border-radius: 20px; font-weight: bold; border: none; font-size: 20px; cursor: pointer; position: absolute; left: 50%; transform: translateX(-50%); bottom: 20px; z-index: 2; width: 60%; }
+        .btn-no { background: #3d2f25; color: #a89a8e; padding: 15px 30px; border-radius: 20px; border: none; font-size: 16px; cursor: pointer; position: absolute; left: 50%; top: 20px; transform: translateX(-50%); transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1); z-index: 3; }
+
+        .sorry-card { background-color: #fdf8f0; border-radius: 20px; padding: 25px; width: 100%; box-shadow: 0 5px 15px rgba(0,0,0,0.5); text-align: center; color: #4a3f35; }
+        .date-text { text-align: right; font-size: 12px; color: #999; margin-bottom: 10px; }
+        .card-title { font-family: 'Playfair Display', serif; font-size: 26px; font-style: italic; color: #7b624a; margin-bottom: 10px; }
+        .name-row-card { font-size: 14px; font-weight: bold; color: #b87a5a; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 20px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .image-row { display: flex; gap: 10px; justify-content: space-between; margin-bottom: 20px; }
+        .image-row img { width: 48%; height: 200px; object-fit: cover; border-radius: 15px; background: #e8dbce; }
+        .message-box-card { background-color: #f5eedf; border: 1px dashed #dcbca3; border-radius: 15px; padding: 15px; font-size: 14px; color: #6b5a4b; line-height: 1.5; }
+    </style>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+</head>
+<body>
+
+    <div class="floating-element" style="top: 10%; left: 10%; font-size: 20px;">🤍</div>
+    <div class="floating-element" style="top: 20%; right: 15%; font-size: 24px;">✨</div>
+    <div class="floating-element" style="bottom: 15%; left: 20%; font-size: 30px;">🌸</div>
+    <div class="floating-element" style="bottom: 30%; right: 10%; font-size: 25px;">🌿</div>
+    <div class="floating-element" style="top: 40%; left: 5%; font-size: 15px;">🕊️</div>
+
+    <div id="creator-section">
+        <h1>✨ Apology Generator</h1>
+        <p style="text-align:center; color:#777; font-size:14px; margin-bottom:20px;">ছবির লিংক ও মেসেজ দিয়ে আপনার কাস্টম লিংক তৈরি করুন</p>
+        
+        <div class="input-group">
+            <label>আপনার নাম (Sender Name):</label>
+            <input type="text" id="inSender" value="SAKIF">
+        </div>
+        <div class="input-group">
+            <label>তার নাম (Receiver Name):</label>
+            <input type="text" id="inReceiver" placeholder="উদা: SAIMA 😩🍒">
+        </div>
+        <div class="input-group">
+            <label>আপনার ছবির লিংক (URL):</label>
+            <input type="text" id="inSenderImg" placeholder="https://example.com/your-pic.jpg">
+        </div>
+        <div class="input-group">
+            <label>তার ছবির লিংক (URL):</label>
+            <input type="text" id="inReceiverImg" placeholder="https://example.com/friend-pic.jpg">
+        </div>
+        <div class="input-group">
+            <label>মেইন মেসেজ:</label>
+            <textarea id="inMsg1">সাইমা, তোমার হাতে ধ্বংস হতে চাই—মানে তোমার সেই অন্যরকম দিকটা দেখতে চাই 😌</textarea>
+        </div>
+        <div class="input-group">
+            <label>শেষের মেসেজ:</label>
+            <textarea id="inMsg2">জানি কষ্ট দিয়েছি তোমায়, ভুলটা আমারই ছিল। আমাকে একটিবার সুযোগ দাও...</textarea>
+        </div>
+
+        <button class="btn-generate" onclick="generateLink()">Generate Link 🔗</button>
+
+        <div class="result-box" id="resultBox">
+            <p style="color: #4CAF50; font-weight: bold;">লিংক তৈরি হয়েছে! 🎉</p>
+            <input type="text" id="shareLink" readonly>
+            <button class="btn-copy" onclick="copyLink()">Copy Link</button>
+            <button class="btn-copy" style="background:#d28c5a; margin-left:10px;" onclick="previewLink()">Preview</button>
+        </div>
+    </div>
+
+    <div id="receiver-section">
+        <div class="step-container active-step" id="step1">
+            <div class="icon-large">🙏</div>
+            <h2 style="color: #fdf8f0;">I Am Sorry...</h2>
+            <p>Dear <span class="dyn-receiver"></span>, someone wants to say something from the heart...</p>
+            <button class="primary-btn" onclick="nextStep(2)">🕊️ Open Message</button>
+        </div>
+        
+        <div class="step-container" id="step2">
+            <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 12px;">A Sincere Apology</p>
+            <p>From</p>
+            <div class="names-display dyn-sender" style="font-size: 32px; margin-bottom: 20px;"></div>
+            <p>To</p>
+            <div class="names-display dyn-receiver" style="font-size: 24px; margin-bottom: 20px;"></div>
+            <div class="icon-large">🕊️</div>
+            <button class="primary-btn" onclick="nextStep(3)">Continue →</button>
+        </div>
+        
+        <div class="step-container" id="step3">
+            <div class="icon-large">🤍</div>
+            <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 5px;">For <span class="dyn-receiver"></span></p>
+            <h2 style="font-style: italic; line-height: 1.4; color: #fdf8f0;">Sometimes the hardest words to say are the ones that matter most</h2>
+            <p>Like a white dove carrying an olive branch, this message comes with a heart full of regret and hope...</p>
+            <button class="primary-btn" onclick="nextStep(4)">✨ See More</button>
+        </div>
+        
+        <div class="step-container" id="step4">
+            <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 12px;">From My Heart</p>
+            <div class="message-box-inner">
+                <p id="dispMsg1" style="color: #e0d0c0; font-size: 18px; white-space: pre-wrap;"></p>
+            </div>
+            <p style="text-align: right; color: #d28c5a; font-weight: bold;">— <span class="dyn-sender"></span></p>
+            <button class="primary-btn" onclick="nextStep(5)">Continue →</button>
+        </div>
+        
+        <div class="step-container" id="step5">
+            <h2 style="color: #fdf8f0;">Our Moments 🤍</h2>
+            <p style="margin-bottom: 15px;">Memories too precious to lose</p>
+            <div class="photo-gallery">
+                <div class="photo-counter" id="photoCount">1/2</div>
+                <button class="gallery-nav nav-prev" onclick="changePhoto(-1)">❮</button>
+                <button class="gallery-nav nav-next" onclick="changePhoto(1)">❯</button>
+                <img src="" class="photo-slide active dyn-img-rec" id="slide1" crossorigin="anonymous">
+                <img src="" class="photo-slide dyn-img-sen" id="slide2" crossorigin="anonymous">
+            </div>
+            <button class="primary-btn" onclick="nextStep(6)">🕊️ Next</button>
+        </div>
+        
+        <div class="step-container" id="step6">
+            <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 14px; font-weight: bold;">Are You Happy? 🌸</p>
+            <p>Tap to bring a smile to <span class="dyn-receiver"></span>'s face...</p>
+            <div class="interactive-emoji" id="moodEmoji" onclick="evolveEmoji()">😠</div>
+            <p id="emojiHint" style="font-weight: bold; color: #d28c5a;">Tap the face...</p>
+            <div class="dots">
+                <div class="dot active" id="edot1"></div><div class="dot" id="edot2"></div><div class="dot" id="edot3"></div>
+                <div class="dot" id="edot4"></div><div class="dot" id="edot5"></div><div class="dot" id="edot6"></div>
+            </div>
+        </div>
+        
+        <div class="step-container" id="step7">
+            <div class="icon-large">🙏</div>
+            <h2 style="color: #fdf8f0;">Have you forgiven me? 💛</h2>
+            <p>Arey yaar... 😅</p>
+            <div class="decision-container">
+                <button class="btn-no" id="btnNo" onmouseover="moveNoButton()" ontouchstart="moveNoButton()" onclick="moveNoButton()">No 🙈</button>
+                <button class="btn-yes" onclick="nextStep(8)">YES ✅</button>
+            </div>
+        </div>
+        
+        <div class="step-container" id="step8">
+            <div class="icon-large">🙏</div>
+            <h2 style="color: #d28c5a;">মন থেকে মাফী ✨</h2>
+            <div class="message-box-inner" style="margin-top: 20px;">
+                <p id="dispMsg2" style="color: #e0d0c0; font-size: 18px; line-height: 1.8; white-space: pre-wrap;"></p>
+            </div>
+            <button class="primary-btn" onclick="nextStep(9)">🕊️ Your Card</button>
+        </div>
+        
+        <div class="step-container" id="step9" style="background: none; box-shadow: none; padding: 10px; margin-bottom: 40px;">
+            <div class="sorry-card">
+                <div class="date-text" id="currentDate"></div>
+                <div style="font-size: 24px; margin-bottom: 5px;">🕊️</div>
+                <div class="card-title">I Am Sorry...</div>
+                <div class="name-row-card">
+                    <span class="dyn-sender"></span> ➔ <span class="dyn-receiver"></span>
+                </div>
+                <div class="image-row">
+                    <img src="" class="dyn-img-rec" alt="Receiver" crossorigin="anonymous">
+                    <img src="" class="dyn-img-sen" alt="Sender" crossorigin="anonymous">
+                </div>
+                <div class="message-box-card" id="dispMsgCard" style="white-space: pre-wrap;"></div>
+                <div style="font-size: 12px; color: #a89a8e; margin-top: 15px;">🕊️ With a sincere heart</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+                <button class="secondary-btn" onclick="restartJourney()">🔄 Preview Again</button>
+                <button class="primary-btn" onclick="downloadCard()">📥 Download</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set Date
+        const options = { day: 'numeric', month: 'long', year: 'numeric' };
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-GB', options);
+
+        // --- Core System: Check if generating or viewing ---
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const encryptedData = urlParams.get('d');
+
+            if (encryptedData) {
+                document.getElementById('creator-section').style.display = 'none';
+                document.getElementById('receiver-section').style.display = 'block';
+                setupExperience(encryptedData);
+            } else {
+                document.getElementById('creator-section').style.display = 'block';
+                document.getElementById('receiver-section').style.display = 'none';
+            }
+        };
+
+        // Encode to Base64 safely for Bangla fonts
+        function encodeData(obj) {
+            return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+        }
+
+        // Decode from Base64
+        function decodeData(str) {
+            try { return JSON.parse(decodeURIComponent(escape(atob(str)))); } 
+            catch(e) { return null; }
+        }
+
+        // --- Form Logic ---
+        function generateLink() {
+            const data = {
+                s: document.getElementById('inSender').value || "SAKIF",
+                r: document.getElementById('inReceiver').value || "FRIEND",
+                sImg: document.getElementById('inSenderImg').value || "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400",
+                rImg: document.getElementById('inReceiverImg').value || "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400",
+                m1: document.getElementById('inMsg1').value,
+                m2: document.getElementById('inMsg2').value
+            };
+
+            const encodedString = encodeData(data);
+            const finalUrl = window.location.href.split('#')[0].split('?')[0] + "?d=" + encodeURIComponent(encodedString);
+            
+            document.getElementById('shareLink').value = finalUrl;
+            document.getElementById('resultBox').style.display = 'block';
+        }
+
+        function copyLink() {
+            const linkInput = document.getElementById("shareLink");
+            linkInput.select();
+            document.execCommand("copy");
+            alert("লিংক কপি হয়েছে! এবার তাকে মেসেঞ্জারে পাঠিয়ে দিন।");
+        }
+
+        function previewLink() {
+            window.location.href = document.getElementById('shareLink').value;
+        }
+
+        // --- Experience Setup Logic ---
+        function setupExperience(encryptedData) {
+            const data = decodeData(encryptedData);
+            if(!data) { alert("দুঃখিত, লিংকটি কাজ করছে না!"); return; }
+
+            document.querySelectorAll('.dyn-sender').forEach(el => el.innerText = data.s);
+            document.querySelectorAll('.dyn-receiver').forEach(el => el.innerText = data.r);
+            document.querySelectorAll('.dyn-img-sen').forEach(el => el.src = data.sImg);
+            document.querySelectorAll('.dyn-img-rec').forEach(el => el.src = data.rImg);
+            document.getElementById('dispMsg1').innerText = data.m1;
+            document.getElementById('dispMsg2').innerText = data.m2;
+            document.getElementById('dispMsgCard').innerText = data.m1; 
+        }
+
+        // --- Steps & Interactivity Logic ---
+        function nextStep(stepNumber) {
+            document.querySelectorAll('.step-container').forEach(el => el.classList.remove('active-step'));
+            document.getElementById('step' + stepNumber).classList.add('active-step');
+            window.scrollTo(0, 0); 
+        }
+
+        let currentSlide = 1;
+        function changePhoto(direction) {
+            document.getElementById('slide' + currentSlide).classList.remove('active');
+            currentSlide += direction;
+            if (currentSlide > 2) currentSlide = 1;
+            if (currentSlide < 1) currentSlide = 2;
+            document.getElementById('slide' + currentSlide).classList.add('active');
+            document.getElementById('photoCount').innerText = currentSlide + '/2';
+        }
+
+        const emojis = ['😠', '😒', '😐', '🙂', '😊', '🥰'];
+        const hints = ['Still angry...', 'Hmm...', 'Tap the face...', 'A little more... 🌿', 'Almost there! ✨', 'Perfect! 🌸❤️'];
+        let emojiIndex = 0;
+        
+        function evolveEmoji() {
+            if (emojiIndex < emojis.length - 1) {
+                emojiIndex++;
+                document.getElementById('moodEmoji').innerText = emojis[emojiIndex];
+                document.getElementById('emojiHint').innerHTML = hints[emojiIndex];
+                
+                for(let i=1; i<=6; i++) { document.getElementById('edot' + i).classList.remove('active'); }
+                document.getElementById('edot' + (emojiIndex + 1)).classList.add('active');
+            } else {
+                setTimeout(() => { nextStep(7); }, 800);
+            }
+        }
+
+        let runCount = 0;
+        function moveNoButton() {
+            const btn = document.getElementById('btnNo');
+            const container = document.querySelector('.decision-container');
+            const maxX = container.clientWidth - btn.clientWidth;
+            const maxY = container.clientHeight - btn.clientHeight - 80; 
+            
+            btn.style.transform = `translate(0, 0)`; 
+            btn.style.left = (Math.random() * maxX) + 'px';
+            btn.style.top = (Math.random() * maxY) + 'px';
+            
+            runCount++;
+            if(runCount > 10) { btn.innerText = "Please Say Yes 🥺"; }
+        }
+
+        function restartJourney() {
+            emojiIndex = 0;
+            document.getElementById('moodEmoji').innerText = emojis[0];
+            document.getElementById('emojiHint').innerHTML = hints[0];
+            for(let i=1; i<=6; i++) { document.getElementById('edot' + i).classList.remove('active'); }
+            document.getElementById('edot1').classList.add('active');
+
+            currentSlide = 1;
+            document.getElementById('slide1').classList.add('active');
+            document.getElementById('slide2').classList.remove('active');
+            document.getElementById('photoCount').innerText = '1/2';
+
+            runCount = 0;
+            const btnNo = document.getElementById('btnNo');
+            btnNo.innerText = "No 🙈";
+            btnNo.style.transform = 'translateX(-50%)';
+            btnNo.style.left = '50%';
+            btnNo.style.top = '20px';
+
+            nextStep(1); 
+        }
+
+        // --- Download Card Logic ---
+        function downloadCard() {
+            const card = document.querySelector('#step9 .sorry-card');
+            
+            html2canvas(card, { scale: 2, useCORS: true, allowTaint: true }).then(canvas => {
+                let link = document.createElement('a');
+                link.download = 'Sorry-Card.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(err => {
+                alert("দুঃখিত, ছবি ডাউনলোডে সমস্যা হচ্ছে। ছবির লিংকের সার্ভার পারমিশন দিচ্ছে না।");
+            });
+        }
+    </script>
+</body>
+</html>
